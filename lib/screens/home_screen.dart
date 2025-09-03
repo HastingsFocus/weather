@@ -26,14 +26,36 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchWeatherByLocation();
   }
 
+  /// ✅ Fetch weather by current location with runtime permission handling
   Future<void> _fetchWeatherByLocation() async {
     setState(() => _isLoading = true);
 
     try {
+      // Check permission
+      LocationPermission permission = await Geolocator.checkPermission();
+
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.deniedForever ||
+          permission == LocationPermission.denied) {
+        setState(() {
+          _isLoading = false;
+          _currentWeather = null;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Location permission denied")),
+        );
+        return;
+      }
+
+      // Get current location
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
 
+      // Fetch weather using coordinates
       final weather = await _weatherService.getWeatherByLocation(
         position.latitude,
         position.longitude,
@@ -49,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// ✅ Fetch weather by city name
   Future<void> _fetchWeatherByCity(String city) async {
     setState(() => _isLoading = true);
 
@@ -110,8 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _isLoading
                 ? const CircularProgressIndicator(color: AppColors.primary)
                 : _currentWeather == null
-                ? const Text("No weather data",
-                style: AppStyles.subHeading)
+                ? const Text("No weather data", style: AppStyles.subHeading)
                 : Card(
               color: AppColors.cardBackground,
               shape: RoundedRectangleBorder(
@@ -168,8 +190,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
               },
-              child: const Text("View Forecast",
-                  style: TextStyle(fontSize: 16, color: Colors.white)),
+              child: const Text(
+                "View Forecast",
+                style: TextStyle(fontSize: 16, color: Colors.white),
+              ),
             ),
           ],
         ),

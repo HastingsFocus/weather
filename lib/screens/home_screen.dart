@@ -3,6 +3,8 @@ import 'package:geolocator/geolocator.dart';
 import '../services/weather_service.dart';
 import '../models/weather_model.dart';
 import 'forecast_screen.dart';
+import '../constants/app_colors.dart';
+import '../constants/app_styles.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchWeatherByLocation(); // get weather at startup
+    _fetchWeatherByLocation();
   }
 
   Future<void> _fetchWeatherByLocation() async {
@@ -61,57 +63,66 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text("Weather App"),
-        centerTitle: true,
+        backgroundColor: AppColors.primary,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // 🔍 Search bar
+            // Search Bar
             Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _cityController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: "Enter city name",
-                      border: OutlineInputBorder(),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none),
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.search),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                  ),
                   onPressed: () {
                     if (_cityController.text.isNotEmpty) {
                       _fetchWeatherByCity(_cityController.text);
                     }
                   },
+                  child: const Icon(Icons.search, color: Colors.white),
                 )
               ],
             ),
             const SizedBox(height: 20),
 
-            // ⏳ Loader or Weather Card
+            // Loader or Weather Card
             _isLoading
-                ? const CircularProgressIndicator()
+                ? const CircularProgressIndicator(color: AppColors.primary)
                 : _currentWeather == null
-                ? const Text("No weather data")
+                ? const Text("No weather data",
+                style: AppStyles.subHeading)
                 : Card(
-              elevation: 5,
+              color: AppColors.cardBackground,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+                  borderRadius: BorderRadius.circular(16)),
+              elevation: 5,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Text(
-                      _currentWeather!.cityName,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.bold),
-                    ),
+                    Text(_currentWeather!.cityName,
+                        style: AppStyles.heading),
                     const SizedBox(height: 10),
                     Image.network(
                       "https://openweathermap.org/img/wn/${_currentWeather!.icon}@2x.png",
@@ -119,27 +130,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Text(
                       "${_currentWeather!.temperature.toStringAsFixed(1)} °C",
-                      style: const TextStyle(
-                          fontSize: 40, fontWeight: FontWeight.bold),
+                      style: AppStyles.temperature,
                     ),
-                    Text(
-                      _currentWeather!.description,
-                      style: const TextStyle(fontSize: 18),
-                    ),
+                    Text(_currentWeather!.description,
+                        style: AppStyles.subHeading),
                     const SizedBox(height: 10),
                     Text(
                       "Feels like: ${_currentWeather!.feelsLike.toStringAsFixed(1)} °C",
+                      style: AppStyles.smallText,
                     ),
-                    Text("Humidity: ${_currentWeather!.humidity}%"),
+                    Text(
+                      "Humidity: ${_currentWeather!.humidity}%",
+                      style: AppStyles.smallText,
+                    ),
                   ],
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
 
-            // 🔮 Forecast Button
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.secondary,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 40, vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
               onPressed: () {
                 if (_currentWeather != null) {
                   Navigator.push(
@@ -151,7 +168,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
               },
-              child: const Text("View Forecast"),
+              child: const Text("View Forecast",
+                  style: TextStyle(fontSize: 16, color: Colors.white)),
             ),
           ],
         ),
